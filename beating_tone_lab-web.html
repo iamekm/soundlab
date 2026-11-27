@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Beating Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#11141a;--panel:#1b2029;--edge:#333a47;--txt:#ecf0f5;--muted:#aeb7c7;--a:#67c9ec;--b:#ffae7a;--sum:#d5c8ff;--env:#a7dea1}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--txt)}main{max-width:1020px;margin:auto;padding:28px 20px 45px}h1{font-size:clamp(25px,4vw,35px);margin:0 0 6px;letter-spacing:-.03em}.intro{color:var(--muted);margin:0 0 23px}.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px}.card h2{font-size:17px;margin:0 0 12px}.tone1{color:var(--a)}.tone2{color:var(--b)}.freq{display:flex;align-items:center;gap:9px}.freq input[type=number]{background:#101319;border:1px solid #596274;color:var(--txt);font-size:25px;font-weight:650;border-radius:8px;padding:8px 10px;width:135px}.small{font-size:13px;color:var(--muted)}.freq input[type=range]{width:100%;margin-top:15px;accent-color:var(--a)}.toneB input[type=range]{accent-color:var(--b)}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:17px}button,select{background:#242b36;color:var(--txt);border:1px solid #60697a;border-radius:9px;padding:10px 13px;font:inherit;cursor:pointer}button:hover,select:hover{background:#323c4c}button.primary{background:#daf0fc;color:#101b25;border-color:#daf0fc;font-weight:750}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:13px}.stat .value{font-size:25px;font-weight:750;line-height:1.3}.stat .key{font-size:12px;color:var(--muted)}.viz{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:15px 17px 12px;margin:12px 0}.viz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.viz h2{margin:0;font-size:17px}.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}.legend span::before{content:"";display:inline-block;width:15px;height:3px;vertical-align:middle;background:var(--color);margin-right:6px}canvas{display:block;width:100%;height:210px;margin-top:12px;border-radius:8px;background:#11161e}#waveCanvas{height:220px}#envelopeCanvas{height:180px}.toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.note{color:var(--muted);font-size:13px;margin-top:10px}.footer{color:#9da7b6;font-size:12px;margin-top:19px}label{font-weight:600}select{max-width:100%}@media(max-width:660px){.layout{grid-template-columns:1fr}.readouts{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}.freq input[type=number]{width:120px}main{padding:19px 12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Beating Demo</h1>
+<p class="intro">.</p>
+<div class="layout">
+<section class="card toneA"><h2 class="tone1">Tone A</h2><div class="freq"><input id="freqA" type="number" min="20" max="2000" step="1" value="200" aria-label="Tone A frequency"><span>Hz</span></div><input id="rangeA" type="range" min="20" max="1200" step="1" value="200" aria-label="Tone A slider"><p class="small">Pure sine wave · <span id="noteA">G3</span></p></section>
+<section class="card toneB"><h2 class="tone2">Tone B</h2><div class="freq"><input id="freqB" type="number" min="20" max="2000" step="1" value="204" aria-label="Tone B frequency"><span>Hz</span></div><input id="rangeB" type="range" min="20" max="1200" step="1" value="204" aria-label="Tone B slider"><p class="small">Pure sine wave · <span id="noteB">G♯3</span></p></section>
+</div>
+<div class="controls"><button class="primary" id="play" aria-pressed="false">▶ Play both tones</button><button id="stop" disabled>■ Stop</button><label for="preset">Bell examples</label><select id="preset"><option value="200,204">Slow beating · 200 / 204 Hz</option><option value="180,168">Minor 2nd · 180 / 168 Hz</option><option value="540,504">Minor 2nd · 540 / 504 Hz</option><option value="984,948">Close upper partials · 984 / 948 Hz</option><option value="168,80">Minor 9th · 168 / 80 Hz</option><option value="396,364">Close partials · 396 / 364 Hz</option><option value="200,200">Unison · 200 / 200 Hz</option><option value="custom">Custom frequencies</option></select></div>
+<div class="readouts"><div class="stat"><div class="key">Frequency difference</div><div class="value" id="difference">4 Hz</div></div><div class="stat"><div class="key">Beat period (if perceptible)</div><div class="value" id="period">0.250 s</div></div><div class="stat"><div class="key">Interval</div><div class="value" id="interval">34.3 cents</div></div></div>
+<section class="viz"><div class="viz-head"><h2>Wave interference <span class="small">(zoomed in)</span></h2><label class="toggle"><input id="showWaves" type="checkbox" checked> Show individual waves</label></div><div class="legend"><span style="--color:var(--a)">Tone A</span><span style="--color:var(--b)">Tone B</span><span style="--color:var(--sum)">Combined waveform</span></div><canvas id="waveCanvas" role="img" aria-label="Oscillating sine waves and their summed waveform"></canvas><p class="note">A short time window shows how the two waves add and cancel. The combined trace is A + B.</p></section>
+<section class="viz"><div class="viz-head"><h2>Amplitude envelope <span class="small">(beat pattern)</span></h2><label class="toggle"><input id="animate" type="checkbox" checked> Animate</label></div><div class="legend"><span style="--color:var(--sum)">Combined waveform</span><span style="--color:var(--env)">Envelope</span></div><canvas id="envelopeCanvas" role="img" aria-label="Longer-time view of the summed waves with a beat envelope"></canvas><p class="note" id="explainer">At a 4 Hz difference, there are four amplitude maxima per second. This is a mathematical amplitude envelope, not a guarantee of separately audible beats.</p></section>
+<p class="footer">Audio begins only when you press Play. Start with a low device volume, particularly when using headphones. The visualisations use ideal equal-amplitude sine waves; actual bell partials have different amplitudes and decays.</p>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const fa=$('freqA'),fb=$('freqB'),ra=$('rangeA'),rb=$('rangeB');
+let context=null,oscA=null,oscB=null,gainA=null,gainB=null,output=null,playing=false;
+let f1=200,f2=204,last=performance.now()/1000,phase=0;
+const notes=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function name(f){let midi=Math.round(69+12*Math.log2(f/440));return notes[((midi%12)+12)%12]+(Math.floor(midi/12)-1)}
+function clamp(v){return Math.min(2000,Math.max(20,Number(v)||20))}
+function set(a,b,fromPreset=false){f1=clamp(a);f2=clamp(b);fa.value=f1;fb.value=f2;ra.value=Math.min(1200,f1);rb.value=Math.min(1200,f2);
+$('noteA').textContent=name(f1);$('noteB').textContent=name(f2);
+let d=Math.abs(f2-f1),c=Math.abs(1200*Math.log2(f2/f1));
+$('difference').textContent=Number(d.toFixed(2))+' Hz';$('period').textContent=d?((1/d)<1?(1000/d).toFixed(1)+' ms':(1/d).toFixed(3)+' s'):'—';$('interval').textContent=c.toFixed(1)+' cents';
+$('explainer').textContent=d===0?'The two waves are in unison, so their sum has a constant amplitude.':`The ideal sum produces ${Number(d.toFixed(2))} amplitude maxima per second (${Number(d.toFixed(2))} Hz envelope repetition). Above roughly 15–20 Hz, fluctuations tend to merge perceptually into roughness rather than distinct beats; the exact transition varies.`;
+if(oscA){oscA.frequency.setTargetAtTime(f1,context.currentTime,0.01);oscB.frequency.setTargetAtTime(f2,context.currentTime,0.01)}
+if(!fromPreset)$('preset').value='custom';
+}
+[fa,fb,ra,rb].forEach(el=>el.addEventListener('input',()=>{const a=el===fa||el===ra?(el===fa?fa.value:ra.value):f1,b=el===fb||el===rb?(el===fb?fb.value:rb.value):f2;set(a,b)}));
+$('preset').addEventListener('change',e=>{if(e.target.value==='custom')return;const [a,b]=e.target.value.split(',').map(Number);set(a,b,true)});
+async function start(){try{if(!context)context=new (window.AudioContext||window.webkitAudioContext)();await context.resume();if(playing)return;
+output=context.createGain();output.gain.value=0;output.connect(context.destination);
+function make(freq){const osc=context.createOscillator(),gain=context.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.value=.12;osc.connect(gain);gain.connect(output);osc.start();return [osc,gain]}
+[oscA,gainA]=make(f1);[oscB,gainB]=make(f2);output.gain.setTargetAtTime(1,context.currentTime,.025);playing=true;
+$('play').textContent='● Playing';$('play').setAttribute('aria-pressed','true');$('play').disabled=true;$('stop').disabled=false;
+}catch(err){alert('Audio could not start. Please check your browser’s audio permissions.')}}
+function stop(){if(!context||!playing)return;const old=[oscA,oscB],out=output;out.gain.setTargetAtTime(0,context.currentTime,.015);for(const osc of old){osc.stop(context.currentTime+.15)}playing=false;oscA=oscB=gainA=gainB=output=null;$('play').textContent='▶ Play both tones';$('play').setAttribute('aria-pressed','false');$('play').disabled=false;$('stop').disabled=true}
+$('play').addEventListener('click',start);$('stop').addEventListener('click',stop);
+window.addEventListener('pagehide',stop);
+function prep(canvas){let box=canvas.getBoundingClientRect(),scale=Math.max(1,window.devicePixelRatio||1),w=Math.floor(box.width*scale),h=Math.floor(box.height*scale);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}let ctx=canvas.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);return [ctx,box.width,box.height]}
+function line(ctx,w,h,fn,color,width=1.5,alpha=1){ctx.beginPath();for(let x=0;x<=w;x+=1){const y=h/2-fn(x/w)*h*.205;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.stroke();ctx.globalAlpha=1}
+function grid(ctx,w,h){ctx.clearRect(0,0,w,h);ctx.strokeStyle='#374050';ctx.lineWidth=.7;ctx.globalAlpha=.55;for(let i=1;i<6;i++){let x=w*i/6;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();ctx.globalAlpha=1}
+function draw(now){let t=now/1000,dt=Math.min(.05,t-last);last=t;if($('animate').checked)phase+=dt;const [c,w,h]=prep($('waveCanvas'));grid(c,w,h);
+const shortWindow=7/Math.max(f1,f2),origin=phase*.15;
+const va=p=>Math.sin(2*Math.PI*f1*(origin+p*shortWindow));const vb=p=>Math.sin(2*Math.PI*f2*(origin+p*shortWindow));
+if($('showWaves').checked){line(c,w,h,va,'#67c9ec',1.4,.65);line(c,w,h,vb,'#ffae7a',1.4,.65)}line(c,w,h,p=>(va(p)+vb(p))/2,'#d5c8ff',2.7);
+const [e,ew,eh]=prep($('envelopeCanvas'));grid(e,ew,eh);const d=Math.abs(f1-f2);const duration=d?Math.min(1.5,Math.max(.16,3/d)):1;const begin=phase*.12;
+const sample=p=>{const x=begin+p*duration;return (Math.sin(2*Math.PI*f1*x)+Math.sin(2*Math.PI*f2*x))/2};
+line(e,ew,eh,sample,'#d5c8ff',1.25,.88);
+line(e,ew,eh,p=>Math.abs(Math.cos(Math.PI*(f1-f2)*(begin+p*duration))),'#a7dea1',2.4);
+line(e,ew,eh,p=>-Math.abs(Math.cos(Math.PI*(f1-f2)*(begin+p*duration))),'#a7dea1',2.4);
+requestAnimationFrame(draw)}
+set(200,204,true);requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
